@@ -1,0 +1,10 @@
+name = "spy-stock-market-api"
+main = "src/index.js"
+compatibility_date = "2026-12-29"
+workers_dev = true
+
+[vars]
+FRONTEND_ORIGIN = "https://consistentreturns.github.io"
+# Keep false until the data vendor confirms public website display rights in writing.
+ALLOW_PUBLIC_IEX_DISPLAY = "false"
+ALLOW_PUBLIC_EOD_DISPLAY = "false"
