@@ -36,3 +36,18 @@ EOD 使用真实日线收盘价及供应商时间戳；IEX 使用真实最新成
 - Massive Basic 的免费套餐不自动授予公开展示/再分发权；Alpaca IEX 的免费数据也不能在未确认条款前假设有公开展示许可。
 - 公开展示权限未确认前，不要将任何展示开关设为 true。
 - Worker 免费额度及账户限制以 Cloudflare 当前套餐和仪表板为准；此方案不购买任何付费套餐。
+
+
+## 可选：GitHub 自动部署
+仓库已提供 `.github/workflows/deploy-market-worker.yml`。在 GitHub 仓库 Settings → Secrets and variables → Actions 中添加：
+- `CLOUDFLARE_API_TOKEN`：Cloudflare API Token，至少需要该账户的 Workers Scripts 编辑权限。
+- `CLOUDFLARE_ACCOUNT_ID`：Cloudflare Account ID。
+
+添加后，修改并推送 `market-worker/` 下文件即可触发 Worker 自动部署；也可在 Actions 页面手动运行工作流。首次部署后，从 Actions 日志中取得 `workers.dev` URL。
+
+供应商密钥仍需单独添加到 Cloudflare Worker → Settings → Variables and Secrets，类型选择 Secret：
+- `MASSIVE_API_KEY`
+- `ALPACA_API_KEY`
+- `ALPACA_API_SECRET`
+
+不要把供应商密钥放进 GitHub Actions 的普通变量或提交到仓库。GitHub 的 Cloudflare 部署凭据与行情供应商 API Key 是两组不同凭据。
