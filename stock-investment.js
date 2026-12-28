@@ -42,12 +42,12 @@ async function refresh(){
  connected=false;
  $('connectionStatus').textContent='正在连接'+MODES[mode].label+'…';
  try{
-  const health=await fetch(API+'/status?mode='+mode,{cache:'no-store'});if(!health.ok)throw Error('行情后台未就绪');const status=await health.json();
+  const health=await fetch(API+'/status?mode='+mode,{cache:'no-store'});const status=await health.json();if(!health.ok)throw Error(status.error||'行情后台未就绪');
   if(status.feed!==MODES[mode].feed)throw Error('后台返回的行情类型与所选模式不一致');
   if(mode==='iex'&&status.fullMarket===true)throw Error('IEX 模式不能标记为全市场行情');
   if(mode==='eod'&&status.fullMarket!==true)throw Error('日终行情尚未确认覆盖全美市场');
   const symbols=[...new Set([...state.watchlist,...Object.keys(state.positions),$('tradeSymbol').value.trim().toUpperCase()].filter(Boolean))];
-  const r=await fetch(API+'/quotes?mode='+mode+'&symbols='+encodeURIComponent(symbols.join(',')),{cache:'no-store'});if(!r.ok)throw Error('报价请求失败');const data=await r.json();
+  const r=await fetch(API+'/quotes?mode='+mode+'&symbols='+encodeURIComponent(symbols.join(',')),{cache:'no-store'});const data=await r.json();if(!r.ok)throw Error(data.error||'报价请求失败');
   const next={};for(const q of (data.quotes||[])){if(q.symbol&&q.timestamp&&Number.isFinite(Number(q.price))&&Number(q.price)>0)next[q.symbol.toUpperCase()]=q;}
   quotes=next;
   if(!symbols.some(s=>validQuote(quotes[s])))throw Error('供应商没有返回当前模式下有效的行情');
