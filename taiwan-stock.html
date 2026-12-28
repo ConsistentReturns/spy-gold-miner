@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a35"><title>台股投資遊戲 · 標普投資遊戲中心</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#121e38;--line:#2b3c5d;--muted:#9aaccb;--mint:#6ce8c5;--gold:#ffd064;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;padding:20px 14px 40px;background:radial-gradient(ellipse at 50% -10%,#2a416e,#111b36 48%,var(--bg));color:#f5f7ff;font-family:system-ui,'Noto Sans TC',sans-serif}
+.wrap{max-width:1120px;margin:auto}.back{color:var(--muted);text-decoration:none;font-size:13px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:18px 0 22px;flex-wrap:wrap}h1{font-size:clamp(24px,4vw,34px);margin:0}.sub{color:var(--muted);font-size:13px;margin-top:6px}.status{font-size:12px;padding:8px 12px;border:1px solid #7a5d30;border-radius:30px;color:var(--gold);background:#342a18}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#172544,#101a32);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}.metric-note{font-size:11px;color:var(--muted);margin-top:5px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:14px;margin-top:14px}.section-title{font-size:16px;font-weight:700;margin:0 0 14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.input,select{min-width:0;background:#0b1530;border:1px solid #344767;color:#fff;border-radius:9px;padding:11px 12px;font:inherit}.input{flex:1}.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--mint);color:#08251f;font-weight:750;cursor:pointer}.btn:disabled{opacity:.35;cursor:not-allowed}.btn.secondary{background:#263957;color:#e8efff}.btn.sell{background:#5b2c3b;color:#ffe8ec}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #283956;white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:11px}.symbol{font-weight:800}.company{color:var(--muted);font-size:11px;margin-top:3px}.empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.field input,.field select{width:100%}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.quote-box{background:#0b1530;border:1px solid #263957;border-radius:12px;padding:12px;margin:12px 0}.quote-price{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}.notice{margin-top:14px;border:1px solid #72582d;background:#2a2418;color:#f4d99b;border-radius:12px;padding:13px;font-size:12px;line-height:1.7}.muted{color:var(--muted)}.positive{color:var(--mint)}.negative{color:var(--red)}.small{font-size:11px;color:var(--muted);line-height:1.7}.history{max-height:260px;overflow:auto}.footer{margin-top:16px;color:#7788a8;font-size:11px;line-height:1.7}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:1fr}}@media(max-width:420px){body{padding:16px 10px}.metric{font-size:21px}.card{padding:13px}}
+</style></head>
+<body><main class="wrap">
+<a class="back" href="./index.html">← 返回遊戲中心</a>
+<header class="top"><div><h1>🇹🇼 台股投資遊戲</h1><div class="sub">臺灣上市＋上櫃 · 官方公開日終行情 · 新臺幣虛擬資金</div></div><span class="status" id="connectionStatus">尚未載入行情</span></header>
+<section class="card" style="margin-bottom:14px"><h2 class="section-title">行情說明</h2><div class="small">使用臺灣證券交易所（TWSE）上市市場及證券櫃檯買賣中心（TPEx）上櫃市場的公開每日收盤資料。這不是盤中即時報價。行情更新時間依官方資料發布時間而定。</div></section>
+<section class="grid">
+<div class="card"><div class="metric-label">帳戶總資產</div><div class="metric" id="totalValue">NT$1,000,000</div><div class="metric-note">現金＋持倉市值</div></div>
+<div class="card"><div class="metric-label">可用現金</div><div class="metric" id="cashValue">NT$1,000,000</div><div class="metric-note">新臺幣虛擬資金</div></div>
+<div class="card"><div class="metric-label">持倉市值</div><div class="metric" id="holdingsValue">NT$0</div><div class="metric-note">按最新有效收盤價計算</div></div>
+<div class="card"><div class="metric-label">總損益</div><div class="metric" id="profitValue">NT$0</div><div class="metric-note" id="profitPct">0.00%</div></div>
+</section>
+<div class="layout"><div>
+<section class="card"><h2 class="section-title">自選行情</h2><div class="toolbar"><input class="input" id="symbolInput" placeholder="輸入代碼，例如 2330、2317、0050" maxlength="8"><button class="btn" id="addSymbol">加入</button><button class="btn secondary" id="refreshQuotes">更新行情</button></div>
+<div class="toolbar"><select id="marketFilter"><option value="all">全部市場</option><option value="上市">上市（TWSE）</option><option value="上櫃">上櫃（TPEx）</option></select><span class="small" id="dataDate"></span></div>
+<div class="table-wrap"><table><thead><tr><th>代碼／名稱</th><th>市場</th><th>收盤價</th><th>漲跌幅</th><th>資料日期</th></tr></thead><tbody id="watchlist"></tbody></table></div>
+<div class="small" id="quoteFootnote">正在讀取官方公開資料。</div></section>
+<section class="card" style="margin-top:14px"><h2 class="section-title">我的持倉</h2><div class="table-wrap"><table><thead><tr><th>代碼</th><th>數量（股）</th><th>收盤價</th><th>市值</th><th>未實現損益</th></tr></thead><tbody id="positions"></tbody></table></div><div class="empty" id="positionsEmpty">目前沒有持倉。</div></section>
+<section class="card" style="margin-top:14px"><h2 class="section-title">交易紀錄</h2><div class="history"><table><thead><tr><th>時間</th><th>方向</th><th>代碼</th><th>數量</th><th>成交價</th><th>金額</th></tr></thead><tbody id="history"></tbody></table></div><div class="empty" id="historyEmpty">尚無交易紀錄。</div></section>
+</div><aside>
+<section class="card"><h2 class="section-title">模擬下單</h2><div class="field"><label for="tradeSymbol">股票代碼</label><input class="input" id="tradeSymbol" value="2330" maxlength="8"></div>
+<div class="quote-box"><div class="metric-label">最新有效收盤價</div><div class="quote-price" id="tradePrice">—</div><div class="small" id="tradeQuoteTime">尚無有效行情</div></div>
+<div class="field"><label for="quantity">交易數量（股，整數；模擬零股交易）</label><input class="input" id="quantity" type="number" min="1" step="1" value="100"></div>
+<div class="form-row"><button class="btn" id="buyButton" disabled>模擬買入</button><button class="btn sell" id="sellButton" disabled>模擬賣出</button></div>
+<div class="small">買賣以官方最近交易日收盤價模擬，不會送出真實券商委託。暫不計手續費、證交稅及滑價。</div></section>
+<section class="notice"><strong>行情與交易限制</strong><br>• 僅使用上市、上櫃官方公開日終資料。<br>• 行情超過 5 個日曆日或日期無法辨識時，不允許下單。<br>• 模擬買賣不等同真實市場成交。<br>• 官方 API 暫時無法連線時，不顯示估算價格、不開放交易。</section>
+<section class="card" style="margin-top:14px"><h2 class="section-title">遊戲規則</h2><div class="small">• 初始虛擬資金：NT$1,000,000<br>• 市場：臺灣上市＋上櫃<br>• 幣別：新臺幣（TWD）<br>• 可模擬零股交易<br>• 暫不計交易成本<br>• 進度保存在目前瀏覽器，與美股帳戶分開</div><button class="btn secondary" id="resetAccount" style="width:100%;margin-top:14px">重置台股帳戶</button></section>
+</aside></div>
+<div class="footer">資料來源：臺灣證券交易所 TWSE OpenAPI、證券櫃檯買賣中心 TPEx OpenAPI。請以交易所公告及券商實際成交資料為準。本遊戲僅供教育與模擬用途，不構成投資建議。</div>
+</main><script src="./taiwan-stock.js"></script></body></html>
