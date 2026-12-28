@@ -27,6 +27,8 @@ jobs:
           test -f agend.md
       - name: Check JavaScript syntax
         run: node --check src/main.js
+      - name: Check stock game JavaScript syntax
+        run: node --check stock-investment.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload preview site
