@@ -9,10 +9,44 @@ function drawLoot(o){if(o.taken)return;x.save();x.translate(o.x,o.y);if(o.type==
 function drawHook(){let hx=W/2+Math.sin(hook.a)*hook.len,hy=120+Math.cos(hook.a)*hook.len;x.strokeStyle='#344354';x.lineWidth=4;x.beginPath();x.moveTo(W/2,112);x.lineTo(hx,hy);x.stroke();x.strokeStyle='#e0e8ed';x.lineWidth=3;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx+9,hy+16);x.quadraticCurveTo(hx+13,hy+27,hx+1,hy+27);x.stroke()}
 function render(){background();loot.forEach(drawLoot);miner();drawHook()}
 function hud(){$('score').textContent='$'+score;$('time').textContent=time;$('target').textContent='$'+goal;$('level').textContent=String(level).padStart(2,'0')}
+const SAVE_KEY='spyGoldMinerSaveV1';
+function hasSave(){try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
+function refreshSaveUI(){
+  const available=hasSave();
+  const btn=$('continueBtn');if(btn)btn.disabled=!available;
+  const load=$('loadBtn');if(load)load.disabled=!available;
+  if(btn)btn.textContent=available?'继续上次进度 →':'暂无可读取的存档';
+}
+function saveGame(){
+  if(!loot.length)return;
+  try{
+    const data={version:1,score,time,level,goal,loot:loot.map(o=>({...o})),
+      hook:{a:hook.a,len:hook.len,dir:hook.dir,state:hook.state,targetIndex:hook.target?loot.indexOf(hook.target):-1},
+      savedAt:Date.now()};
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+    refreshSaveUI();
+  }catch(e){console.warn('存档失败：',e)}
+}
+function loadGame(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+    const data=JSON.parse(raw);
+    if(data.version!==1||!Array.isArray(data.loot)||!data.hook)return false;
+    score=Number(data.score)||0;time=Math.max(0,Math.min(60,Number(data.time)||0));
+    level=Math.max(1,Number(data.level)||1);goal=Math.max(1,Number(data.goal)||650);
+    loot=data.loot;hook={a:Number(data.hook.a)||0,len:Number(data.hook.len)||36,dir:Number(data.hook.dir)||1,
+      state:['swing','out','in'].includes(data.hook.state)?data.hook.state:'swing',
+      target:null};
+    const i=Number(data.hook.targetIndex);
+    if(i>=0&&i<loot.length)hook.target=loot[i];
+    hud();$('overlay').classList.add('hidden');running=true;last=performance.now();
+    cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);render();refreshSaveUI();return true;
+  }catch(e){console.warn('读取存档失败：',e);return false}
+}
 function update(dt){if(hook.state==='swing'){hook.a+=.018*hook.dir*dt;if(hook.a>.95||hook.a<-.95)hook.dir*=-1}else if(hook.state==='out'){hook.len+=8*dt;let hx=W/2+Math.sin(hook.a)*hook.len,hy=120+Math.cos(hook.a)*hook.len,hit=loot.find(o=>!o.taken&&Math.hypot(o.x-hx,o.y-hy)<o.r+13);if(hit){hook.target=hit;hook.state='in'}else if(hy>H-8||hx<0||hx>W)hook.state='in'}else if(hook.state==='in'){hook.len-=(hook.target?Math.max(2,hook.target.r*.18):8)*dt;if(hook.target){hook.target.x=W/2+Math.sin(hook.a)*hook.len;hook.target.y=120+Math.cos(hook.a)*hook.len}if(hook.len<38){if(hook.target){score+=hook.target.value;hook.target.taken=true;hook.target=null;hud()}hook.len=36;hook.state='swing';if(score>=goal){level++;goal=Math.round(goal*1.55);time=60;spawn();hud()}}}}
 function loop(ts){if(!running)return;let dt=Math.min((ts-last)/16.67||1,2);last=ts;update(dt);render();raf=requestAnimationFrame(loop)}
 function act(){if(running&&hook.state==='swing')hook.state='out'}
-function start(){cancelAnimationFrame(raf);score=0;time=60;level=1;goal=650;hook={a:0,len:36,dir:1,state:'swing',target:null};spawn();hud();$('overlay').classList.add('hidden');running=true;last=performance.now();raf=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(raf);score=0;time=60;level=1;goal=650;hook={a:0,len:36,dir:1,state:'swing',target:null};spawn();hud();$('overlay').classList.add('hidden');running=true;last=performance.now();raf=requestAnimationFrame(loop);saveGame()}
 function finish(){running=false;cancelAnimationFrame(raf);$('overlayTitle').textContent='时间到！';$('overlayText').textContent='本轮收益 $'+score+'。再试一次，抓住更多黄金和钻石！';$('startBtn').textContent='再玩一次 →';$('overlay').classList.remove('hidden')}
-$('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);c.addEventListener('pointerdown',act);window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();act()}});setInterval(()=>{if(running){time--;hud();if(time<=0)finish()}},1000);spawn();render();hud();
+$('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);$('continueBtn').addEventListener('click',()=>{if(!loadGame())start()});$('saveBtn').addEventListener('click',saveGame);$('loadBtn').addEventListener('click',()=>{if(!loadGame())alert('没有可读取的有效存档')});c.addEventListener('pointerdown',act);window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();act()}});setInterval(()=>{if(running){time--;hud();saveGame();if(time<=0){saveGame();finish()}}},1000);window.addEventListener('pagehide',saveGame);spawn();render();hud();refreshSaveUI();
 })();
