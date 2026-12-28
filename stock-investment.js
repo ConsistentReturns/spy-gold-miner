@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const API='/api/market';
+const API=(window.STOCK_MARKET_API_BASE||'').replace(/\\/$/,'')+'/api/market';
 const STORAGE='spyStockGameSaveV1';
 const MODE_STORAGE='spyStockMarketModeV1';
 const START_CASH=100000;
