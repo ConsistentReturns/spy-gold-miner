@@ -17,15 +17,26 @@ function refreshSaveUI(){
   const load=$('loadBtn');if(load)load.disabled=!available;
   if(btn)btn.textContent=available?'继续上次进度 →':'暂无可读取的存档';
 }
-function saveGame(){
-  if(!loot.length)return;
+function showSaveMessage(message,isError=false){
+  const el=$('saveStatus');
+  if(el){el.textContent=message;el.classList.toggle('error',isError)}
+}
+function saveGame(showMessage=false){
   try{
     const data={version:1,score,time,level,goal,loot:loot.map(o=>({...o})),
       hook:{a:hook.a,len:hook.len,dir:hook.dir,state:hook.state,targetIndex:hook.target?loot.indexOf(hook.target):-1},
-      savedAt:Date.now()};
-    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+      running,savedAt:Date.now()};
+    const serialized=JSON.stringify(data);
+    localStorage.setItem(SAVE_KEY,serialized);
+    if(localStorage.getItem(SAVE_KEY)!==serialized)throw new Error('浏览器没有成功保存存档');
     refreshSaveUI();
-  }catch(e){console.warn('存档失败：',e)}
+    if(showMessage)showSaveMessage('✓ 已保存到本设备浏览器');
+    return true;
+  }catch(e){
+    console.error('存档失败：',e);
+    if(showMessage)showSaveMessage('保存失败：浏览器存储不可用，请检查隐私/存储设置',true);
+    return false;
+  }
 }
 function loadGame(){
   try{
@@ -48,5 +59,5 @@ function loop(ts){if(!running)return;let dt=Math.min((ts-last)/16.67||1,2);last=
 function act(){if(running&&hook.state==='swing')hook.state='out'}
 function start(){cancelAnimationFrame(raf);score=0;time=60;level=1;goal=650;hook={a:0,len:36,dir:1,state:'swing',target:null};spawn();hud();$('overlay').classList.add('hidden');running=true;last=performance.now();raf=requestAnimationFrame(loop);saveGame()}
 function finish(){running=false;cancelAnimationFrame(raf);$('overlayTitle').textContent='时间到！';$('overlayText').textContent='本轮收益 $'+score+'。再试一次，抓住更多黄金和钻石！';$('startBtn').textContent='再玩一次 →';$('overlay').classList.remove('hidden')}
-$('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);$('continueBtn').addEventListener('click',()=>{if(!loadGame())start()});$('saveBtn').addEventListener('click',saveGame);$('loadBtn').addEventListener('click',()=>{if(!loadGame())alert('没有可读取的有效存档')});c.addEventListener('pointerdown',act);window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();act()}});setInterval(()=>{if(running){time--;hud();saveGame();if(time<=0){saveGame();finish()}}},1000);window.addEventListener('pagehide',saveGame);spawn();render();hud();refreshSaveUI();
+$('startBtn').addEventListener('click',start);$('restartBtn').addEventListener('click',start);$('continueBtn').addEventListener('click',()=>{if(!loadGame())start()});$('saveBtn').addEventListener('click',()=>saveGame(true));$('loadBtn').addEventListener('click',()=>{if(!loadGame())alert('没有可读取的有效存档')});c.addEventListener('pointerdown',act);window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();act()}});setInterval(()=>{if(running){time--;hud();saveGame();if(time<=0){saveGame();finish()}}},1000);window.addEventListener('pagehide',saveGame);spawn();render();hud();refreshSaveUI();
 })();
