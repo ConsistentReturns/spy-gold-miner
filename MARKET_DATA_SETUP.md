@@ -69,3 +69,15 @@
 报价仍使用供应商实际行情时间戳。前端日终模式最多接受 5 天内的报价（跨周末/节假日留出余量）；IEX 模式最多接受 120 秒内的报价。前端每 5 分钟刷新日终模式，每 15 秒刷新 IEX 模式。切换模式不会清空虚拟账户，但报价会重新获取。
 
 **重要：目前仓库只完成双模式前端和接口契约，尚未部署 `/api/market` 服务端，也没有配置任何供应商 API Key。因此两个模式当前都会显示未连接，模拟买卖按钮保持禁用。** 公开网站启用行情前，仍需核实供应商对公开展示的授权；不因 API 免费就推定有公开展示权。
+
+
+## 独立行情后台
+
+已增加 `market-worker/` Cloudflare Workers 项目：
+- `market-worker/src/index.js`：Alpaca IEX 最新成交 + Massive grouped daily EOD 的服务端代理。
+- `market-worker/wrangler.toml`：Cloudflare 部署配置，公开展示开关默认关闭。
+- `market-worker/README.md`：账号授权、密钥配置、部署及公开展示权限步骤。
+
+前端通过 `window.STOCK_MARKET_API_BASE` 指向 Worker 的 `workers.dev` 域名。当前 HTML 留空，因此在 Worker 实际部署并配置域名之前，网页不会自动连上行情后台。Cloudflare Worker 的供应商 API Key 必须使用 Secrets 保存。
+
+EOD 采用 Massive grouped daily endpoint，一次请求可取某交易日所有美国上市股票/ETF日线；默认不含 OTC。IEX 采用 Alpaca latest trades endpoint，明确指定 `feed=iex`。供应商文档：<https://massive.com/docs/rest/stocks/aggregates/daily-market-summary>；<https://docs.alpaca.markets/us/reference/stocklatesttrades-1>。
