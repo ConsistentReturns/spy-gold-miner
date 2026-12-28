@@ -13,6 +13,7 @@ let mode=localStorage.getItem(MODE_STORAGE)==='iex'?'iex':'eod';
 let state={cash:START_CASH,positions:{},trades:[],watchlist:DEFAULT_SYMBOLS};
 let quotes={};
 let connected=false;
+let refreshTimer=null;
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
 const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:4});
@@ -58,7 +59,7 @@ async function refresh(){
  }
  render();
 }
-function changeMode(next){if(!MODES[next]||next===mode)return;mode=next;localStorage.setItem(MODE_STORAGE,mode);quotes={};connected=false;render();refresh();}
+function changeMode(next){if(!MODES[next]||next===mode)return;mode=next;localStorage.setItem(MODE_STORAGE,mode);quotes={};connected=false;if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(refresh,mode==='iex'?15000:300000);render();refresh();}
 function trade(side){
  const sym=$('tradeSymbol').value.trim().toUpperCase(),qty=Number($('quantity').value),q=quotes[sym];
  if(!connected||!/^[A-Z.]{1,12}$/.test(sym)||!Number.isFinite(qty)||qty<=0||!validQuote(q))return;
@@ -74,5 +75,5 @@ $('addSymbol').addEventListener('click',()=>{const s=$('symbolInput').value.trim
 $('symbolInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addSymbol').click();});
 $('refreshQuotes').addEventListener('click',refresh);$('tradeSymbol').addEventListener('change',render);$('tradeSymbol').addEventListener('keydown',e=>{if(e.key==='Enter')refresh();});$('buyButton').addEventListener('click',()=>trade('BUY'));$('sellButton').addEventListener('click',()=>trade('SELL'));
 $('resetAccount').addEventListener('click',()=>{if(confirm('确定清空本浏览器中的虚拟资金、持仓和交易记录吗？')){state={cash:START_CASH,positions:{},trades:[],watchlist:DEFAULT_SYMBOLS};quotes={};save();render();refresh();}});
-load();render();refresh();setInterval(refresh,mode==='iex'?15000:300000);
+load();render();refresh();refreshTimer=setInterval(refresh,mode==='iex'?15000:300000);
 })();
