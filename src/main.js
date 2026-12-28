@@ -10,7 +10,29 @@ function miner(){x.save();x.translate(W/2,103);x.fillStyle='#283b50';x.fillRect(
 function drawLoot(o){if(o.taken)return;x.save();x.translate(o.x,o.y);if(o.type==='gold'){x.fillStyle='#b97920';x.beginPath();x.ellipse(2,4,o.r*1.05,o.r*.72,0,0,7);x.fill();x.fillStyle='#ffd65e';x.beginPath();x.ellipse(0,0,o.r,o.r*.7,-.15,0,7);x.fill();x.fillStyle='#fff1a6';x.fillRect(-o.r*.45,-o.r*.25,o.r*.45,3)}else if(o.type==='diamond'){x.fillStyle='#167f91';x.beginPath();x.moveTo(0,-o.r);x.lineTo(o.r,0);x.lineTo(0,o.r);x.lineTo(-o.r,0);x.fill();x.fillStyle='#9afff4';x.beginPath();x.moveTo(0,-o.r);x.lineTo(o.r*.55,0);x.lineTo(0,o.r*.7);x.lineTo(-o.r*.3,0);x.fill()}else{x.fillStyle='#596477';x.beginPath();x.moveTo(-o.r,-o.r*.3);x.lineTo(-o.r*.3,-o.r);x.lineTo(o.r*.7,-o.r*.7);x.lineTo(o.r,o.r*.3);x.lineTo(o.r*.2,o.r);x.lineTo(-o.r*.8,o.r*.7);x.fill();x.strokeStyle='#aab4c5';x.stroke()}x.restore()}
 function drawHook(){let hx=W/2+Math.sin(hook.a)*hook.len,hy=120+Math.cos(hook.a)*hook.len;x.strokeStyle='#344354';x.lineWidth=4;x.beginPath();x.moveTo(W/2,112);x.lineTo(hx,hy);x.stroke();x.strokeStyle='#e0e8ed';x.lineWidth=3;x.beginPath();x.moveTo(hx,hy);x.lineTo(hx+9,hy+16);x.quadraticCurveTo(hx+13,hy+27,hx+1,hy+27);x.stroke()}
 function render(){background();loot.forEach(drawLoot);miner();drawHook()}
-function hud(){$('score').textContent='
+function hud(){$('score').textContent='$'+score;$('time').textContent=time;$('target').textContent='$'+goal;$('level').textContent=String(level).padStart(2,'0')}
+function buildAccountsPanel(){
+  if(document.getElementById('accountsPanel'))return;
+  const panel=document.createElement('section');panel.id='accountsPanel';panel.className='accounts-panel';
+  panel.innerHTML=[
+    '<div class="accounts-heading"><div><p class="accounts-kicker">MONEY MANAGEMENT · 6 JARS</p><h2>财富管理 · 六大账户</h2><p class="accounts-subtitle">每挖到一笔收入，自动按比例分进六个账户。</p></div><div class="accounts-total"><span>累计分配</span><strong id="accountsTotal">$0.00</strong></div></div>',
+    '<div class="accounts-grid">',
+    ACCOUNT_TYPES.map(a=>'<article class="account-card"><div class="account-top"><span>'+a.name+'</span><b>'+a.pct+'%</b></div><strong class="account-balance" id="balance-'+a.id+'">$0.00</strong><p>'+a.desc+'</p></article>').join(''),
+    '</div><p class="accounts-note">这是游戏内的模拟记账，不是真实银行账户或投资。</p>'
+  ].join('');
+  const style=document.createElement('style');
+  style.textContent=".accounts-panel{margin-top:14px;padding:18px;border:1px solid #334464;border-radius:18px;background:linear-gradient(145deg,#172544,#101a32);color:#f5f7ff}.accounts-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.accounts-kicker{margin:0 0 4px;color:#6ce8c5;font:600 10px Chakra Petch,sans-serif;letter-spacing:1.5px}.accounts-heading h2{font-size:19px;margin:0}.accounts-subtitle,.accounts-note{font-size:11px;color:#9aabc9;margin:5px 0 0}.accounts-total{text-align:right;white-space:nowrap}.accounts-total span{display:block;font-size:11px;color:#9aabc9}.accounts-total strong{font:700 21px Chakra Petch,sans-serif;color:#ffd064}.accounts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.account-card{padding:12px;border:1px solid #344968;border-radius:11px;background:#0c1730;min-width:0}.account-top{display:flex;justify-content:space-between;gap:6px;color:#dce6fa;font-size:12px}.account-top b{color:#ffd064}.account-balance{display:block;margin-top:9px;font:700 21px Chakra Petch,sans-serif;color:#6ce8c5}.account-card p{margin:5px 0 0;color:#9aabc9;font-size:10px;line-height:1.6}.accounts-note{margin-top:12px}@media(max-width:650px){.accounts-panel{padding:12px}.accounts-heading h2{font-size:16px}.accounts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.account-card{padding:10px}.account-balance{font-size:18px}}";
+  document.head.appendChild(style);document.querySelector('.card').after(panel);
+}
+function updateAccountsPanel(){
+  buildAccountsPanel();let total=0;
+  for(const a of ACCOUNT_TYPES){const value=Number(accountBalances[a.id])||0;total+=value;const el=$('balance-'+a.id);if(el)el.textContent='$'+value.toFixed(2)}
+  const t=$('accountsTotal');if(t)t.textContent='$'+total.toFixed(2);
+}
+function allocateIncome(amount){
+  for(const a of ACCOUNT_TYPES)accountBalances[a.id]=(Number(accountBalances[a.id])||0)+Math.round(amount*a.pct)/100;
+  updateAccountsPanel();
+}
 const SAVE_KEY='spyGoldMinerSaveV1';
 function hasSave(){try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
 function refreshSaveUI(){
