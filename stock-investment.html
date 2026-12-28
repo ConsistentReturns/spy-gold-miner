@@ -14,6 +14,7 @@
 <body><main class="wrap">
 <a class="back" href="./index.html">← 返回游戏中心</a>
 <header class="top"><div><h1>📈 美股投资游戏</h1><div class="sub">真实市场行情 · 虚拟资金交易 · 不连接真实券商</div></div><span class="status" id="connectionStatus">行情服务尚未接入</span></header>
+<section class="card" style="margin-bottom:14px"><h2 class="section-title">选择行情模式</h2><div class="toolbar"><button class="btn secondary mode-btn" id="modeEod" type="button">全市场日终行情</button><button class="btn secondary mode-btn" id="modeIex" type="button">实时 IEX 行情</button></div><div class="small" id="modeDescription">全美市场覆盖 · 日终数据 · 非盘中实时</div><style>.mode-btn.active{background:var(--mint);color:#08251f;outline:2px solid #6ce8c5;outline-offset:2px}</style></section>
 <section class="grid">
 <div class="card"><div class="metric-label">账户总资产</div><div class="metric" id="totalValue">$100,000.00</div><div class="metric-note">现金 + 持仓市值</div></div>
 <div class="card"><div class="metric-label">可用现金</div><div class="metric" id="cashValue">$100,000.00</div><div class="metric-note">虚拟美元</div></div>
@@ -30,11 +31,11 @@
 </div>
 <aside>
 <section class="card"><h2 class="section-title">模拟下单</h2><div class="field"><label for="tradeSymbol">股票代码</label><input class="input" id="tradeSymbol" value="SPY" maxlength="12"></div>
-<div class="quote-box"><div class="metric-label">最新有效报价</div><div class="quote-price" id="tradePrice">—</div><div class="small" id="tradeQuoteTime">尚无实时行情</div></div>
+<div class="quote-box"><div class="metric-label">当前模式的有效报价</div><div class="quote-price" id="tradePrice">—</div><div class="small" id="tradeQuoteTime">尚无实时行情</div></div>
 <div class="field"><label for="quantity">交易数量（支持小数股）</label><input class="input" id="quantity" type="number" min="0.0001" step="0.0001" value="1"></div>
 <div class="form-row"><button class="btn" id="buyButton" disabled>模拟买入</button><button class="btn sell" id="sellButton" disabled>模拟卖出</button></div>
 <div class="small">只在收到有效行情后允许下单。交易只改变本地虚拟账户，不会向券商发送订单。</div></section>
-<section class="notice"><strong>行情接入说明</strong><br>当前网页已搭好投资账户和交易界面，但实时行情后台尚未配置。为了保护 API 密钥，不能把数据供应商密钥直接写进公开网页。接入全市场实时行情服务及安全后台后，这里才会显示真实报价并开放模拟下单。</section>
+<section class="notice"><strong>行情接入说明</strong><br>两种模式共用同一虚拟账户。日终模式必须返回已确认的全美市场日终数据；IEX 模式必须明确标记为单一交易所实时数据。行情后台尚未配置时，不显示假价格、不开放交易。API 密钥只能保存在服务端。</section>
 <section class="card" style="margin-top:14px"><h2 class="section-title">账户规则</h2><div class="small">• 初始虚拟资金：$100,000<br>• 交易品种：美股及 ETF<br>• 交易方式：虚拟资金、模拟成交<br>• 暂不计佣金及税费<br>• 数据不可用或过期时，禁止按旧价格下单<br>• 账户进度保存在当前浏览器</div><button class="btn secondary" id="resetAccount" style="width:100%;margin-top:14px">重置游戏账户</button></section>
 </aside>
 </div>
