@@ -52,7 +52,7 @@ function loadGame(){
       target:null};
     const i=Number(data.hook.targetIndex);
     if(i>=0&&i<loot.length)hook.target=loot[i];
-    hud();$('overlay').classList.add('hidden');running=true;last=performance.now();
+    hud();updateAccountsPanel();$('overlay').classList.add('hidden');running=true;last=performance.now();
     cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);render();refreshSaveUI();return true;
   }catch(e){console.warn('读取存档失败：',e);return false}
 }
