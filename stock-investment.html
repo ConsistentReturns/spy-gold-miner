@@ -14,7 +14,7 @@
 <body><main class="wrap">
 <a class="back" href="./index.html">← 返回游戏中心</a>
 <header class="top"><div><h1>📈 美股投资游戏</h1><div class="sub">真实市场行情 · 虚拟资金交易 · 不连接真实券商</div></div><span class="status" id="connectionStatus">行情服务尚未接入</span></header>
-<section class="card" style="margin-bottom:14px"><h2 class="section-title">选择行情模式</h2><div class="toolbar"><button class="btn secondary mode-btn" id="modeEod" type="button">全市场日终行情</button><button class="btn secondary mode-btn" id="modeIex" type="button">实时 IEX 行情</button></div><div class="small" id="modeDescription">全美市场覆盖 · 日终数据 · 非盘中实时</div><style>.mode-btn.active{background:var(--mint);color:#08251f;outline:2px solid #6ce8c5;outline-offset:2px}</style></section>
+<section class="card" style="margin-bottom:14px"><h2 class="section-title">选择行情模式</h2><div class="toolbar"><button class="btn secondary mode-btn" id="modeEod" type="button">全市场日终行情</button><button class="btn secondary mode-btn" id="modeIex" type="button">实时 IEX 行情</button></div><div class="small" id="modeDescription">美国上市股票及 ETF（日终数据；不含 OTC；非盘中实时）</div><style>.mode-btn.active{background:var(--mint);color:#08251f;outline:2px solid #6ce8c5;outline-offset:2px}</style></section>
 <section class="grid">
 <div class="card"><div class="metric-label">账户总资产</div><div class="metric" id="totalValue">$100,000.00</div><div class="metric-note">现金 + 持仓市值</div></div>
 <div class="card"><div class="metric-label">可用现金</div><div class="metric" id="cashValue">$100,000.00</div><div class="metric-note">虚拟美元</div></div>
@@ -40,4 +40,4 @@
 </aside>
 </div>
 <div class="footer">学习用途，不构成投资建议。真实行情的覆盖范围、实时性和公开展示权限取决于数据供应商合同及交易所授权。</div>
-</main><script src="./stock-investment.js"></script></body></html>
+</main><script>window.STOCK_MARKET_API_BASE = "";</script><script src="./stock-investment.js"></script></body></html>
